@@ -72,7 +72,7 @@ class Controller {
 			ob_start();
 
 			// No cache headers.
-			wc_nocache_headers();
+			nocache_headers();
 
 			// Clean the API request.
 			$api_request = strtolower( sanitize_text_field( $wp->query_vars[ App::ENDPOINT ] ) );

@@ -8,7 +8,7 @@ use Woo3pdHelpscout\Api\Sendgrid;
 	<h1><?php esc_html_e( 'Woo3pd HelpScout Settings', 'woo3pdhelpscout' ); ?></h1>
 
 	<!-- Beginning of the Plugin Options Form -->
-	<form method="post" action="<?php echo admin_url( 'options.php' ); ?>">
+	<form method="post" action="<?php echo esc_url( admin_url( 'options.php' ) ); ?>">
 
 		<?php settings_fields( App::OPTION ); ?>
 
@@ -19,7 +19,6 @@ use Woo3pdHelpscout\Api\Sendgrid;
 			$hs_client_secret = App::instance()->get_setting( 'client_secret' );
 			$hs_mailbox_id    = App::instance()->get_setting( 'mailbox_id' );
 			$hs_secret_key    = Helpscout::instance()->get_setting( 'secret_key' );
-			$sg_api_key       = Sendgrid::instance()->get_setting( 'api_key' );
 			$sg_secret        = Sendgrid::instance()->get_webhook_secret();
 
 			$debug  = App::instance()->get_setting( 'debug' );
@@ -99,13 +98,6 @@ use Woo3pdHelpscout\Api\Sendgrid;
 			</tr>
 
 			<!-- SendGrid API settings -->
-
-			<tr class="toggle-api show-if-sendgrid" <?php echo 'sendgrid' !== $current_api ? 'style="display:none"' : ''; ?> >
-				<th scope="row"><label for="sendgrid_api_key"><?php esc_html_e( 'SendGrid API Key', 'woo3pdhelpscout' ); ?></label></th>
-				<td>
-					<input type="password" id="sendgrid_api_key" class="regular-text" name="woo3pd_helpscout[sendgrid][api_key]" value="<?php echo esc_attr( $sg_api_key ); ?>" />
-				</td>
-			</tr>
 
 			<tr class="toggle-api show-if-sendgrid" <?php echo 'sendgrid' !== $current_api ? 'style="display:none"' : ''; ?> >
 				<th scope="row"><label for="sendgrid_webhook_secret"><?php esc_html_e( 'SendGrid Webhook Secret', 'woo3pdhelpscout' ); ?></label></th>
