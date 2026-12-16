@@ -7,7 +7,7 @@ Parse WooCommerce.com support emails into HelpScout conversations
 1. Go to your profile>My Apps and click "Create My App"
 2. Copy App ID and App Secret.
 
-![app created, show app id/secret](https://user-images.githubusercontent.com/507025/82217520-c3e24d00-98d7-11ea-95ee-f7a5fb5fb852.png)
+![app created, show app id/secret](.github/images/helpscout-my-app.png)
 
 You can set the Redirect URL to a dummy URL as it's not used.
 
@@ -46,7 +46,7 @@ Inbound Parse means that SendGrid will be the MX record for all emails to a subd
 1. Clone the plugin.
 2. In the plugin's folder, run `composer install --no-dev` to install only required dependencies.
 
-Alternatively, you can |[Download latest release](https://github.com/kathyisawesome/woocommerce-mix-and-match-products/releases/latest)|
+Alternatively, you can |[Download latest release](https://github.com/kathyisawesome/woo3pdhelpscout/releases/latest)|
 |---|
 
 3. Activate the plugin and go to `Settings > Woo3pd Helpscout` to choose service and enter settings.

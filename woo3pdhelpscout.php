@@ -1,11 +1,11 @@
 <?php
 /**
  * Plugin Name: Woo3pd Helpscout Integration
- * Plugin URI: http://www.kathyisawesome.com/
+ * Plugin URI: https://www.backcourt.io
  * Description: Parse WooCommerce.com support emails into HelpScout conversations
  * Version: 1.2.1
- * Author: Kathy Darling
- * Author URI: http://www.kathyisawesome.com
+ * Author: Backcourt Development
+ * Author URI: https://www.backcourt.io
  * License: GPL3
  * Text Domain: woo3pdhelpscout
  *
@@ -14,7 +14,7 @@
  *
  * Update URI: https://www.backcourt.io
  * 
- * Copyright 2024  Kathy Darling
+ * Copyright 2024  Backcourt Development
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2, as
