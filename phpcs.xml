@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<ruleset name="KathyIsAwesome-CS">
-	<description>Kathy is Awesome Coding Standard</description>
+<ruleset name="Backcourt-CS">
+	<description>Backcourt Development Coding Standard</description>
     
     <!-- Exclude paths -->
 	<exclude-pattern>*/tests/</exclude-pattern>

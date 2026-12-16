@@ -7,10 +7,10 @@
   "license": "GPL-3.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/kathyisawesome/woo3pd-helpscout"
+    "url": "https://github.com/kathyisawesome/woo3pdhelpscout"
   },
   "bugs": {
-    "url": "https://github.com/kathyisawesome/woo3pd-helpscout/issues"
+    "url": "https://github.com/kathyisawesome/woo3pdhelpscout/issues"
   },
   "author": "helgatheviking",
   "devDependencies": {
