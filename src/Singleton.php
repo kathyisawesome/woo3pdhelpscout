@@ -29,7 +29,7 @@ trait Singleton
 	/**
 	 * Unserializing instances of this class is forbidden.
 	 */
-	final public function __wakeup() {
-		_doing_it_wrong( __FUNCTION__, esc_html__( 'Unserializing instances of this class is forbidden.', 'woo3pdHelpscout' ) );
+	final public function __unserialize( array $data ): void {
+		throw new \LogicException( 'Unserializing instances of ' . static::class . ' is forbidden.' );
 	}
 }

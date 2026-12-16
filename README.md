@@ -53,4 +53,4 @@ Alternatively, you can |[Download latest release](https://github.com/kathyisawes
 
 ## Minimum Environment
 
-1. Requires PHP **8.0**. Will accept a PR for 7.4 compat as the HelpScout API itself should be compatible down to 7.3.
+1. Requires PHP **8.1**, the minimum for the bundled Help Scout SDK dependencies.

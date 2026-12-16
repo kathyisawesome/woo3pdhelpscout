@@ -14,15 +14,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Woo3pdHelpscout\App;
 use Woo3pdHelpscout\Api\Abstracts\AbstractAPI;
 use Woo3pdHelpscout\Parser\Parse;
-use Woo3pdHelpscout\Exceptions\QuietException;
 
 use Woo3pdHelpscout\Vendor\HelpScout\Api\Conversations\Conversation;
-use Woo3pdHelpscout\Vendor\HelpScout\Api\Conversations\Threads\Attachments\AttachmentFactory;
+use Woo3pdHelpscout\Vendor\HelpScout\Api\Conversations\Threads\Attachments\Attachment;
 use Woo3pdHelpscout\Vendor\HelpScout\Api\Conversations\Threads\NoteThread;
 use Woo3pdHelpscout\Vendor\HelpScout\Api\Conversations\Threads\CustomerThread;
-use Woo3pdHelpscout\Vendor\HelpScout\Api\Conversations\CustomField;
 use Woo3pdHelpscout\Vendor\HelpScout\Api\Customers\Customer;
-use Woo3pdHelpscout\Vendor\HelpScout\Api\Support\Filesystem;
 use Woo3pdHelpscout\Vendor\HelpScout\Api\Tags\Tag;
 use Woo3pdHelpscout\Vendor\HelpScout\Api\Entity\Collection;
 
@@ -37,12 +34,18 @@ class Sendgrid extends AbstractAPI {
 	protected $id = 'sendgrid';
 
 	/**
+	 * Largest attachment we pass on to Help Scout, in bytes (Help Scout's limit is 10MB).
+	 *
+	 * @var int
+	 */
+	const MAX_ATTACHMENT_SIZE = 10485760;
+
+	/**
 	 * Additional settings.
 	 *
 	 * @var array additional DB settings for this API.
 	 */
 	protected $extra_settings = array(
-		'api_key'        => '',
 		'webhook_secret' => '',
 	);
 
@@ -107,6 +110,75 @@ class Sendgrid extends AbstractAPI {
 	}
 
 	/**
+	 * Build Help Scout attachments from the files SendGrid Inbound Parse uploads.
+	 *
+	 * SendGrid posts multipart/form-data with an `attachment-info` JSON map keyed by
+	 * form field name (attachment1, attachment2...), and the files themselves in $_FILES.
+	 *
+	 * @param  array $payload The webhook payload.
+	 * @return Attachment[]
+	 */
+	protected function get_uploaded_attachments( $payload ) {
+
+		$attachments = array();
+
+		if ( empty( $payload['attachments'] ) || empty( $payload['attachment-info'] ) ) {
+			return $attachments;
+		}
+
+		$info = is_array( $payload['attachment-info'] ) ? $payload['attachment-info'] : json_decode( wp_unslash( $payload['attachment-info'] ), true );
+
+		if ( ! is_array( $info ) ) {
+			return $attachments;
+		}
+
+		foreach ( $info as $field => $meta ) {
+
+			// Only accept attachmentN keys pointing at a genuine upload from this request.
+			if ( ! is_string( $field ) || ! preg_match( '/^attachment\d+$/', $field ) || empty( $_FILES[ $field ]['tmp_name'] ) ) {
+				continue;
+			}
+
+			$file = $_FILES[ $field ]; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validated below.
+
+			if ( ! empty( $file['error'] ) || ! is_uploaded_file( $file['tmp_name'] ) ) {
+				continue;
+			}
+
+			$size = (int) filesize( $file['tmp_name'] );
+
+			if ( $size <= 0 || $size > self::MAX_ATTACHMENT_SIZE ) {
+				App::instance()->log( sprintf( 'Skipped SendGrid attachment %s: size %d bytes.', $field, $size ), 'info' );
+				continue;
+			}
+
+			$contents = file_get_contents( $file['tmp_name'] );
+
+			if ( false === $contents ) {
+				continue;
+			}
+
+			$filename = is_array( $meta ) && ! empty( $meta['filename'] ) ? $meta['filename'] : ( ! empty( $file['name'] ) ? $file['name'] : $field );
+			$filename = sanitize_file_name( wp_unslash( (string) $filename ) );
+
+			// Detect the type from the content rather than trusting the sender.
+			$mime_type = function_exists( 'mime_content_type' ) ? mime_content_type( $file['tmp_name'] ) : false;
+			if ( ! $mime_type ) {
+				$mime_type = 'application/octet-stream';
+			}
+
+			$attachment = new Attachment();
+			$attachment->setFilename( $filename );
+			$attachment->setMimeType( $mime_type );
+			$attachment->setData( base64_encode( $contents ) );
+
+			$attachments[] = $attachment;
+		}
+
+		return $attachments;
+	}
+
+	/**
 	 * Handle the webhook.
 	 */
 	public function handle_webhook() {
@@ -124,8 +196,7 @@ class Sendgrid extends AbstractAPI {
 
 		$client     = $this->get_client();
 		$mailbox_id = intval( App::instance()->get_setting( 'mailbox_id' ) );
-		$api_key    = $this->get_setting( 'api_key' );
-		
+
 		if ( ! $mailbox_id ) {
 			throw new \Exception( 'Missing mailbox id' );
 		}
@@ -194,41 +265,10 @@ class Sendgrid extends AbstractAPI {
 		$customerThread->setCustomer( $customer );
 		$customerThread->setText( $ticket_message );
 
-		if ( ! empty( $api_key ) && ! empty( $payload['attachments'] ) && ! empty( $payload['attachment-info'] ) ) {
-
-			$attachmentInfo = json_decode($payload['attachment-info'], true);
-
-			// Add attachments to the thread
-			foreach ($attachmentInfo as $attachment) {
-				$filename    = $attachment['filename'];
-				$contentType = $attachment['type'];
-				$contentId   = $attachment['content-id'];
-				$url         = "https://api.sendgrid.com/v3/mail/attachments/$contentId/content";
-
-				$file = file_get_contents($url, false, stream_context_create(array(
-					'http' => array(
-						'header' => "Authorization: Bearer {$api_key}\r\n",
-					),
-					)));
-
-				if ($file === false) {
-					$error = \error_get_last();
-
-					throw new \Exception( "Error: {$error['message']} in {$error['file']} on line {$error['line']}" );
-
-				} else {
-
-					$attachmentObject = new Attachment();
-					$attachmentObject->setFileName($filename);
-					$attachmentObject->setMimeType($contentType);
-					$attachmentObject->setData($file);
-					$customerThread->addAttachment($attachmentObject);
-
-				}
-			}
-
+		foreach ( $this->get_uploaded_attachments( $payload ) as $attachment ) {
+			$customerThread->addAttachment( $attachment );
 		}
-		
+
 		$threads[] = $customerThread;
 
 		/**

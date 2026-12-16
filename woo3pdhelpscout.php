@@ -3,14 +3,14 @@
  * Plugin Name: Woo3pd Helpscout Integration
  * Plugin URI: http://www.kathyisawesome.com/
  * Description: Parse WooCommerce.com support emails into HelpScout conversations
- * Version: 1.2.0
+ * Version: 1.2.1
  * Author: Kathy Darling
  * Author URI: http://www.kathyisawesome.com
  * License: GPL3
  * Text Domain: woo3pdhelpscout
  *
  * Requires at least: 6.6
- * Requires PHP: 8.0
+ * Requires PHP: 8.1
  *
  * Update URI: https://www.backcourt.io
  * 
@@ -36,8 +36,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // PHP version check.
-if ( ! function_exists( 'phpversion' ) || version_compare( phpversion(), '8.0', '<' ) ) {
-	require_once 'src/Admin/Notices.php';
+if ( ! function_exists( 'phpversion' ) || version_compare( phpversion(), '8.1', '<' ) ) {
+	require_once __DIR__ . '/src/Admin/Notices.php';
 	add_action( 'admin_notices', array( '\Woo3pdHelpscout\Admin\Notices', 'php_failure_notice' ) );
 	return false;
 }

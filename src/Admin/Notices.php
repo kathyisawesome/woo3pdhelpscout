@@ -14,6 +14,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Notices {
 
 	/**
+	 * Minimum supported PHP version. Keep in sync with the main plugin file.
+	 *
+	 * @var string
+	 */
+	const MIN_PHP = '8.1';
+
+	/**
 	 * PHP version failure notice
 	 */
 	public static function php_failure_notice() {

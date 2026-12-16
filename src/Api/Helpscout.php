@@ -45,11 +45,35 @@ class Helpscout extends AbstractAPI {
 	 * Handle the webhook.
 	 */
 	public function handle_webhook() {
+		// Verify the signature before doing anything else, so unsigned requests are rejected cheaply.
+		$webhook = $this->get_payload();
+
 		// Give HS itself some time to process customers first.
 		sleep( 10 );
 
-		$webhook = $this->get_payload();
 		$this->auto_refresh_token( array( $this, 'update_conversation' ), $webhook );
+	}
+
+	/**
+	 * Verify the Help Scout webhook signature in constant time.
+	 *
+	 * @param  string $secret_key The webhook secret key.
+	 * @throws \Exception If the secret is missing or the signature does not match.
+	 */
+	protected function verify_signature( $secret_key ) {
+
+		// Without a secret, anyone could compute a valid signature (HMAC with an empty key).
+		if ( '' === (string) $secret_key ) {
+			throw new \Exception( 'Helpscout webhook rejected: no Webhook Secret Key is saved in Settings > Woo3pd HelpScout.' );
+		}
+
+		$body     = (string) file_get_contents( 'php://input' );
+		$provided = isset( $_SERVER['HTTP_X_HELPSCOUT_SIGNATURE'] ) ? wp_unslash( $_SERVER['HTTP_X_HELPSCOUT_SIGNATURE'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Compared as an opaque string.
+		$expected = base64_encode( hash_hmac( 'sha1', $body, $secret_key, true ) );
+
+		if ( ! is_string( $provided ) || '' === $provided || ! hash_equals( $expected, $provided ) ) {
+			throw new \Exception( 'Invalid Helpscout webhook signature. Check the Webhook Secret Key in Settings > Woo3pd HelpScout.' );
+		}
 	}
 
 	/**
@@ -61,7 +85,9 @@ class Helpscout extends AbstractAPI {
 
 		$webhook = '';
 
-		$secretKey = $this->get_setting( 'secret_key' );
+		$secretKey = (string) $this->get_setting( 'secret_key' );
+
+		$this->verify_signature( $secretKey );
 
 		try {
 

@@ -56,7 +56,7 @@ class Webhook {
 			// Email notification of failure.
 			$to       = get_bloginfo( 'admin_email' );
 			// translators: %s is the site name.
-			$subject  = sprintf( esc_html__( 'Webhook failure notification for %s', 'woo3pdhelpscout' ), bloginfo( 'name' ) );
+			$subject  = sprintf( esc_html__( 'Webhook failure notification for %s', 'woo3pdhelpscout' ), get_bloginfo( 'name' ) );
 			// translators: %s is the error message.
 			$message  = sprintf( esc_html__( 'Webhook failured with error code: %s', 'woo3pdhelpscout' ), $e->getMessage() );
 			$message .= '<pre> ' . json_encode( $_POST ) . '</pre>';
