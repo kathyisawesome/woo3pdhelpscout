@@ -7,7 +7,7 @@ Parse WooCommerce.com support emails into HelpScout conversations
 1. Go to your profile>My Apps and click "Create My App"
 2. Copy App ID and App Secret.
 
-![app created, show app id/secret](https://user-images.githubusercontent.com/507025/82217520-c3e24d00-98d7-11ea-95ee-f7a5fb5fb852.png)
+![app created, show app id/secret](.github/images/helpscout-my-app.png)
 
 You can set the Redirect URL to a dummy URL as it's not used.
 
